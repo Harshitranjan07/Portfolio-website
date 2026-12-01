@@ -1,27 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useAchievements } from '../../context/AchievementsContext';
 import { PERSON_PROFILE } from '../../data/portfolioData';
 import '../../styles/GlobalOverlay.scss';
 
-/**
- * ContactDock — Accessible hand-drawn overlay displayed inside the Contact room.
- * Exposes email, phone, location, all resume links, and the Download Resume button.
- */
-const ContactDock = () => {
-    const { hasEntered, isInRoom, currentRoom } = useScene();
+const ContactDockContent = () => {
     const { unlockAchievement } = useAchievements();
     const [collapsed, setCollapsed] = useState(false);
-
-    useEffect(() => {
-        if (isInRoom && currentRoom === 'contact') {
-            setCollapsed(false);
-        }
-    }, [isInRoom, currentRoom]);
-
-    if (!hasEntered || !isInRoom || currentRoom !== 'contact') {
-        return null;
-    }
 
     const markContacted = () => unlockAchievement('contact_choose');
 
@@ -148,6 +133,20 @@ const ContactDock = () => {
             </div>
         </aside>
     );
+};
+
+/**
+ * ContactDock — Accessible hand-drawn overlay rendered inside the Contact room.
+ * Remounts on room entry so the panel opens cleanly without setState inside an effect.
+ */
+const ContactDock = () => {
+    const { hasEntered, isInRoom, currentRoom } = useScene();
+
+    if (!hasEntered || !isInRoom || currentRoom !== 'contact') {
+        return null;
+    }
+
+    return <ContactDockContent />;
 };
 
 export default ContactDock;

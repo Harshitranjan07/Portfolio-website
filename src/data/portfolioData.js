@@ -15,7 +15,7 @@ export const SITE_METADATA = {
     locale: 'en_US',
     // Set VITE_SITE_URL at build/deploy time once a production domain is assigned.
     siteUrl:
-        (typeof process !== 'undefined' && process.env?.VITE_SITE_URL) ||
+        globalThis.process?.env?.VITE_SITE_URL ||
         '',
     ogImagePath: '/og-image.webp',
     resumePath: '/Harshit_Ranjan_Resume.pdf',

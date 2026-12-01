@@ -288,7 +288,12 @@ export function generateSeoHtml() {
                     `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`
                 );
 
-            if (!transformed.includes('application/ld+json')) {
+            if (/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i.test(transformed)) {
+                transformed = transformed.replace(
+                    /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+                    jsonLdScript.trim()
+                );
+            } else {
                 transformed = transformed.replace('</head>', `${jsonLdScript}</head>`);
             }
 

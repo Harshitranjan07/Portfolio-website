@@ -13,6 +13,7 @@ import GalleryClouds from './GalleryClouds';
 import { useAudio } from '../../../../context/AudioManager';
 import { usePaintMaterial } from './usePaintMaterial';
 import { GALLERY_PROJECTS } from '../../../../data/portfolioData';
+import { prefersReducedMotion } from '../../../../utils/reducedMotion';
 
 // Reusable Vector3 to avoid allocations in useFrame
 const _tempScale = new THREE.Vector3();
@@ -300,22 +301,26 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         while (diff < -halfWidth) diff += totalWidth;
 
         const finalTarget = currentScrollValue + diff;
+        const dur = prefersReducedMotion() ? 0.01 : 0.5;
 
         gsap.to(targetScroll, {
             current: finalTarget,
-            duration: 0.5,
+            duration: dur,
             ease: 'power2.inOut'
         });
 
         gsap.to(currentScroll, {
             current: finalTarget,
-            duration: 0.5,
+            duration: dur,
             ease: 'power2.inOut',
             onComplete: onComplete
         });
     };
 
-    // --- INTERACTION ---
+    const handleCardClickRef = useRef(handleCardClick);
+    handleCardClickRef.current = handleCardClick;
+
+    // --- INTERACTION (Mouse/Touch Observer + Keyboard Arrow/Enter) ---
     const lastTouchX = useRef(0);
     useEffect(() => {
         // Observers enable us to normalize wheel, touch, and pointer events
@@ -347,8 +352,37 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             }
         });
 
-        return () => scrollObserver.kill();
-    }, [showRoom, selectedCard, globalIsAnimating]);
+        const handleKeyDown = (e) => {
+            if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'd' || e.key === 'D') {
+                e.preventDefault();
+                const currentIdx = Math.round(targetScroll.current / GAP);
+                targetScroll.current = (currentIdx + 1) * GAP;
+                if (prefersReducedMotion()) currentScroll.current = targetScroll.current;
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'a' || e.key === 'A') {
+                e.preventDefault();
+                const currentIdx = Math.round(targetScroll.current / GAP);
+                targetScroll.current = (currentIdx - 1) * GAP;
+                if (prefersReducedMotion()) currentScroll.current = targetScroll.current;
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                if (tag === 'BUTTON' || tag === 'A') return;
+                e.preventDefault();
+                const rawIdx = Math.round(currentScroll.current / GAP);
+                const normalizedIdx = ((rawIdx % PROJECT_COUNT) + PROJECT_COUNT) % PROJECT_COUNT;
+                handleCardClickRef.current?.(normalizedIdx);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            scrollObserver.kill();
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [showRoom, selectedCard, globalIsAnimating, isTransitioning, overlayContent]);
 
     useFrame((state, delta) => {
         currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, delta * 5);
@@ -618,7 +652,7 @@ const FlyingBird = ({ texture }) => {
     const jumpInterval = useRef(0);
 
     useFrame((state, delta) => {
-        if (!birdRef.current) return;
+        if (!birdRef.current || prefersReducedMotion()) return;
 
         // Zabezpieczenie przed zbyt dużym powiększeniem delty (przy lagach)
         const safeDelta = Math.min(delta, 0.05);

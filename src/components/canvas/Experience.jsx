@@ -90,6 +90,7 @@ const Experience = ({ isLoaded, onSceneReady, performanceTier }) => {
             {!hasEntered && (
                 <EntranceDoors
                     position={[0, 0, ENTRANCE_DOORS_Z]}
+                    isLoaded={isLoaded}
                     onComplete={handleEntranceComplete}
                 />
             )}

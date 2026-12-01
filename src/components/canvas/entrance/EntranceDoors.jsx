@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -7,6 +7,7 @@ import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 import { playBackgroundMusic } from '../../../utils/audioManager';
 import { useAchievements } from '../../../context/AchievementsContext';
 import { isTouchDevice } from '../../../utils/deviceDetect';
+import { prefersReducedMotion } from '../../../utils/reducedMotion';
 
 // Use same font as App.jsx preload (Inter) - works reliably
 const FONT_URL = 'https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff';
@@ -21,6 +22,7 @@ const FONT_URL = 'https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMw
  */
 const EntranceDoors = ({
     position = [0, 0, 22],
+    isLoaded = true,
     onComplete,
     corridorHeight = 8, // Taller wall
     corridorWidth = 15 // Wider wall
@@ -250,9 +252,8 @@ const EntranceDoors = ({
     // Cat Interaction State
 
 
-    // Handle click
-    const handleClick = (e) => {
-        e.stopPropagation();
+    // Shared door opening transition (mouse click + Enter/Space keyboard entry)
+    const openDoors = useCallback(() => {
         if (isOpen || isAnimating) return;
 
         // Reset cursor immediately on transition start
@@ -262,6 +263,9 @@ const EntranceDoors = ({
         setIsAnimating(true);
         playBackgroundMusic();
         unlockAchievement('corridor_enter');
+
+        const reduced = prefersReducedMotion();
+        const durScale = reduced ? 0.02 : 1;
 
         const tl = gsap.timeline({
             onComplete: () => {
@@ -273,14 +277,14 @@ const EntranceDoors = ({
         if (leftHandleRef.current) {
             tl.to(leftHandleRef.current.rotation, {
                 z: 0.4,
-                duration: 0.15,
+                duration: 0.15 * durScale,
                 ease: 'power2.out'
             }, 0);
         }
         if (rightHandleRef.current) {
             tl.to(rightHandleRef.current.rotation, {
                 z: -0.4,
-                duration: 0.15,
+                duration: 0.15 * durScale,
                 ease: 'power2.out'
             }, 0);
         }
@@ -288,24 +292,48 @@ const EntranceDoors = ({
         // Open doors - smoother angle (matches SegmentDoors)
         tl.to(leftDoorRef.current.rotation, {
             y: -Math.PI * 0.55,
-            duration: 0.9,
+            duration: 0.9 * durScale,
             ease: 'power2.out'
-        }, 0.1);
+        }, reduced ? 0 : 0.1);
 
         tl.to(rightDoorRef.current.rotation, {
             y: Math.PI * 0.55,
-            duration: 0.9,
+            duration: 0.9 * durScale,
             ease: 'power2.out'
-        }, 0.1);
+        }, reduced ? 0 : 0.1);
 
         // Camera flies through - STOP CLOSER to avatar/HeroText
         tl.to(camera.position, {
             z: 11,  // Closer stop point (was 11)
             y: 0.2, // Match hook's base Y position
-            duration: 1.8,
+            duration: 1.8 * durScale,
             ease: 'power2.inOut'
-        }, 0.3);
+        }, reduced ? 0 : 0.3);
+    }, [isOpen, isAnimating, unlockAchievement, onComplete, camera]);
+
+    // Handle click
+    const handleClick = (e) => {
+        e.stopPropagation();
+        openDoors();
     };
+
+    // Keyboard entry (Enter / Spacebar) once Preloader completes
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (!isLoaded || isOpen || isAnimating) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openDoors();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isLoaded, isOpen, isAnimating, openDoors]);
 
     // Handle hover - doors slightly open to indicate interactivity
     const handlePointerEnter = () => {

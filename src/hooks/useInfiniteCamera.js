@@ -6,6 +6,7 @@ gsap.registerPlugin(Observer);
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useAchievements } from '../context/AchievementsContext';
+import { prefersReducedMotion } from '../utils/reducedMotion';
 
 // Door positions for auto-glance
 const DOOR_POSITIONS = [
@@ -131,13 +132,18 @@ const useInfiniteCamera = ({
     const handleKeyDown = useCallback((e) => {
         if (!scrollEnabledRef.current) return;
 
-        // Don't interfere when user is typing in inputs or textareas
+        // Don't interfere when user is typing in inputs or when modifier keys are held
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
         const tag = e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
         const keyScrollMap = {
             'ArrowDown': 100,
             'ArrowUp': -100,
+            'w': 100,
+            'W': 100,
+            's': -100,
+            'S': -100,
             'PageDown': 400,
             'PageUp': -400,
             ' ': 200,           // Spacebar
@@ -145,6 +151,7 @@ const useInfiniteCamera = ({
 
         const delta = keyScrollMap[e.key];
         if (delta !== undefined) {
+            if (e.key === ' ' && (tag === 'BUTTON' || tag === 'A')) return;
             e.preventDefault();
             targetZ.current -= delta * scrollSpeed;
             unlockAchievement('corridor_explore');
@@ -302,14 +309,19 @@ const useInfiniteCamera = ({
 
         const scrollActive = scrollEnabledRef.current;
         const parallaxActive = parallaxEnabledRef.current;
+        const reducedMotion = prefersReducedMotion();
 
         // If nothing is enabled, do nothing
         if (!scrollActive && !parallaxActive) {
             return;
         }
 
-        // Smooth parallax - always update when parallax is enabled
-        if (parallaxActive) {
+        // Smooth parallax - dampened to 0 when OS prefers reduced motion
+        if (reducedMotion) {
+            parallax.current.x = THREE.MathUtils.lerp(parallax.current.x, 0, 0.25);
+            parallax.current.y = THREE.MathUtils.lerp(parallax.current.y, 0, 0.25);
+            swipeGlance.current = THREE.MathUtils.lerp(swipeGlance.current, 0, 0.25);
+        } else if (parallaxActive) {
             const parallaxSmoothing = justEnabled.current ? 0.02 : smoothing * 0.8;
             parallax.current.x = THREE.MathUtils.lerp(parallax.current.x, targetParallax.current.x, parallaxSmoothing);
             parallax.current.y = THREE.MathUtils.lerp(parallax.current.y, targetParallax.current.y, parallaxSmoothing);
@@ -325,16 +337,17 @@ const useInfiniteCamera = ({
 
         // Z movement and door glance - only when scroll is enabled
         if (scrollActive) {
-            // Smooth Z movement
-            currentZ.current = THREE.MathUtils.lerp(currentZ.current, targetZ.current, smoothing);
+            // Smooth Z movement (faster response under reduced motion without gliding inertia)
+            const zSmoothing = reducedMotion ? 0.35 : smoothing;
+            currentZ.current = THREE.MathUtils.lerp(currentZ.current, targetZ.current, zSmoothing);
 
-            // Auto-glance proximity check
-            targetGlance.current = calculateGlance(currentZ.current, currentSegment.current);
+            // Auto-glance proximity check (suppressed under reduced motion)
+            targetGlance.current = reducedMotion ? 0 : calculateGlance(currentZ.current, currentSegment.current);
 
             // Dynamic smoothing: slow to look (0.03), fast to release (0.08)
             // This stops the camera from "dragging" after passing the door
             const isReleasing = Math.abs(targetGlance.current) < Math.abs(glanceOffset.current);
-            const lerpSpeed = isReleasing ? 0.08 : 0.03;
+            const lerpSpeed = reducedMotion ? 0.25 : (isReleasing ? 0.08 : 0.03);
 
             glanceOffset.current = THREE.MathUtils.lerp(glanceOffset.current, targetGlance.current, lerpSpeed);
 

@@ -9,6 +9,7 @@ import { useScene } from '../../../../context/SceneContext';
 import GalleryClouds from '../Gallery/GalleryClouds';
 import { useAchievements } from '../../../../context/AchievementsContext';
 import { useAudio } from '../../../../context/AudioManager';
+import { prefersReducedMotion } from '../../../../utils/reducedMotion';
 
 // ============================================
 // ============================================
@@ -292,32 +293,31 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, targetRotZ.current, lerpSpeed);
         }
 
-        // 2. Wave Animation
-        const time = state.clock.getElapsedTime();
-        waveRefs.current.forEach((ref, i) => {
-            if (ref) {
-                const speed = 0.8 + i * 0.15;
-                const amplitude = 0.15 - i * 0.02;
-                const offset = i * 0.5;
-                ref.position.y = Math.sin(time * speed + offset) * amplitude;
+        // 2. Wave & Ship Animations (suppressed under prefers-reduced-motion)
+        if (!prefersReducedMotion()) {
+            const time = state.clock.getElapsedTime();
+            waveRefs.current.forEach((ref, i) => {
+                if (ref) {
+                    const speed = 0.8 + i * 0.15;
+                    const amplitude = 0.15 - i * 0.02;
+                    const offset = i * 0.5;
+                    ref.position.y = Math.sin(time * speed + offset) * amplitude;
+                }
+            });
+
+            // 2.5 Ship Animation (bobbing with waves and sailing)
+            if (statekRef.current) {
+                const bobSpeed = 0.8;
+                const bobAmplitude = 0.3;
+                statekRef.current.position.y = STATEK_SETTINGS.position[1] + Math.sin(time * bobSpeed) * bobAmplitude;
+
+                const sailSpeed = 0.04;
+                const sailAmplitude = 12;
+                statekRef.current.position.x = STATEK_SETTINGS.position[0] + Math.sin(time * sailSpeed) * sailAmplitude;
+
+                const rollAmplitude = 0.05;
+                statekRef.current.rotation.z = Math.sin(time * bobSpeed * 1.2) * rollAmplitude;
             }
-        });
-
-        // 2.5 Ship Animation (bobbing with waves and sailing)
-        if (statekRef.current) {
-            // 🌊 Bobbing up and down (Y axis)
-            const bobSpeed = 0.8;
-            const bobAmplitude = 0.3;
-            statekRef.current.position.y = STATEK_SETTINGS.position[1] + Math.sin(time * bobSpeed) * bobAmplitude;
-
-            // ⛵ Sailing left and right (X axis)
-            const sailSpeed = 0.04; // znacznie wolniejsze pływanie (było 0.15)
-            const sailAmplitude = 12; // mniejszy obszar pływania, by nie wyjeżdżał za ekran (było 25)
-            statekRef.current.position.x = STATEK_SETTINGS.position[0] + Math.sin(time * sailSpeed) * sailAmplitude;
-
-            // 🔄 Add a slight tilt on the Z axis (roll)
-            const rollAmplitude = 0.05;
-            statekRef.current.rotation.z = Math.sin(time * bobSpeed * 1.2) * rollAmplitude;
         }
 
     });

@@ -8,6 +8,7 @@ import StoryMilestone from './StoryMilestone';
 import { useScene } from '../../../../context/SceneContext';
 import { useAchievements } from '../../../../context/AchievementsContext';
 import { useAudio } from '../../../../context/AudioManager';
+import { prefersReducedMotion } from '../../../../utils/reducedMotion';
 
 // Chunk length for looping flight effect (matches SkyChunk)
 const CHUNK_LENGTH = 40;
@@ -163,9 +164,10 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             const chunkProgress = (scrollPosition.current % CHUNK_LENGTH) / CHUNK_LENGTH;
 
             // Flight maneuver pattern - loops back to start at each chunk
-            // Slow down the start: if chunkProgress is small, multiply by a curve
-            let bankAngle = Math.sin(chunkProgress * Math.PI * 2) * 0.12;
-            let pitchAngle = Math.sin(chunkProgress * Math.PI * 4) * 0.05;
+            // Zero camera roll/pitch banking when OS prefers reduced motion
+            const reduced = prefersReducedMotion();
+            let bankAngle = reduced ? 0 : Math.sin(chunkProgress * Math.PI * 2) * 0.12;
+            let pitchAngle = reduced ? 0 : Math.sin(chunkProgress * Math.PI * 4) * 0.05;
 
             // Ease in the flight effect during the first few units
             const flightProgress = Math.min(1, (scrollPosition.current - 0.5) / 5.0);
@@ -195,16 +197,41 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         }
     });
 
-    // Handle scroll wheel (desktop)
+    // Handle scroll wheel & keyboard flight controls (desktop)
     useEffect(() => {
         const handleWheel = (e) => {
             if (overlayRef.current) return; // BLOCK SCROLL IF OVERLAY IS OPEN
             scrollVelocity.current += e.deltaY * 0.002;
         };
 
+        const handleKeyDown = (e) => {
+            if (!showRoom || overlayRef.current) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (e.key === 'ArrowDown' || e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                scrollVelocity.current += 0.35;
+            } else if (e.key === 'ArrowUp' || e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                scrollVelocity.current -= 0.35;
+            } else if (e.key === 'PageDown') {
+                e.preventDefault();
+                scrollVelocity.current += 0.9;
+            } else if (e.key === 'PageUp') {
+                e.preventDefault();
+                scrollVelocity.current -= 0.9;
+            }
+        };
+
         window.addEventListener('wheel', handleWheel, { passive: true });
-        return () => window.removeEventListener('wheel', handleWheel);
-    }, []);
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [showRoom]);
 
     // Handle touch (mobile) - vertical swipe = scroll
     const lastTouchY = useRef(0);

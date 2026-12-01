@@ -12,6 +12,7 @@ import { useAudio } from '../../../../context/AudioManager';
 import '../../shaders/RevealMaterial';
 import { isTouchDevice } from '../../../../utils/deviceDetect';
 import { usePaintMaterial } from '../Gallery/usePaintMaterial';
+import { prefersReducedMotion } from '../../../../utils/reducedMotion';
 
 // ============================================
 // ⚙️ PAINT CONFIGURATION - TWEAK HERE (Skąd-Dokąd)
@@ -332,9 +333,12 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         unlockAchievement('studio_interact');
     }, [isAnimating, unlockAchievement]);
 
-    // Wheel Listener for Desktop
+    const handleMonitorClickRef = useRef(null);
+
+    // Wheel & Keyboard Listener for Desktop (scroll/rotate/Enter to open active monitor)
     useEffect(() => {
         const handleWheel = (e) => {
+            if (!showRoom || selectedMonitor || isAnimating || overlayContent) return;
             // e.deltaY > 0 means scroll DOWN.
             // Scroll DOWN -> Monitors go DOWN (Speed +).
             // Scroll UP -> Monitors go UP (Speed -).
@@ -342,9 +346,63 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             unlockAchievement('studio_interact');
         };
 
+        const handleKeyDown = (e) => {
+            if (!showRoom || selectedMonitor || isAnimating || overlayContent) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                e.preventDefault();
+                rotationVelocity.current = -0.06;
+                if (prefersReducedMotion() && towerRef.current) {
+                    towerRef.current.rotation.y -= 0.35;
+                    rotationVelocity.current = 0;
+                }
+                unlockAchievement('studio_interact');
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                e.preventDefault();
+                rotationVelocity.current = 0.06;
+                if (prefersReducedMotion() && towerRef.current) {
+                    towerRef.current.rotation.y += 0.35;
+                    rotationVelocity.current = 0;
+                }
+                unlockAchievement('studio_interact');
+            } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                fallSpeed.current += 1.2;
+                unlockAchievement('studio_interact');
+            } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                fallSpeed.current -= 1.2;
+                unlockAchievement('studio_interact');
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                if (tag === 'BUTTON' || tag === 'A') return;
+                if (!towerRef.current || monitors.length === 0) return;
+                e.preventDefault();
+                const towerRot = towerRef.current.rotation.y;
+                let bestMonitor = monitors[0];
+                let bestScore = Infinity;
+                monitors.forEach((m, idx) => {
+                    const facing = Math.cos(m.rot + towerRot);
+                    const curY = m.baseY + (monitorOffsets.current[idx] || 0);
+                    const score = Math.abs(curY) + (1 - facing) * 8;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestMonitor = m;
+                    }
+                });
+                handleMonitorClickRef.current?.(bestMonitor);
+            }
+        };
+
         window.addEventListener('wheel', handleWheel);
-        return () => window.removeEventListener('wheel', handleWheel);
-    }, [unlockAchievement]);
+        window.addEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [showRoom, selectedMonitor, isAnimating, overlayContent, monitors, unlockAchievement]);
 
     // Global Event Listeners for seamless drag
     useEffect(() => {
@@ -401,9 +459,10 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
 
         // STEP 1: Animate tower rotation
+        const reduced = prefersReducedMotion();
         gsap.to(towerRef.current.rotation, {
             y: finalRotation,
-            duration: 0.8,
+            duration: reduced ? 0.01 : 0.8,
             ease: 'power2.inOut',
             onComplete: () => {
                 // STEP 2: After rotation, move camera Y to center on monitor
@@ -448,7 +507,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                     x: targetX,
                     y: targetY,
                     z: targetZ,
-                    duration: 0.5,
+                    duration: reduced ? 0.01 : 0.5,
                     ease: 'power2.inOut',
                     onComplete: () => {
                         setIsAnimating(false);
@@ -459,6 +518,8 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         });
 
     }, [isAnimating, camera, responsiveParams, openOverlay]);
+
+    handleMonitorClickRef.current = handleMonitorClick;
 
     // Trigger camera return ONLY when overlay is explicitly closed
     // We use a ref to track if overlay was previously open to avoid initial race conditions
@@ -483,7 +544,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 x: originalCameraX.current,
                 y: originalCameraY.current,
                 z: originalCameraZ.current,
-                duration: 0.8,
+                duration: prefersReducedMotion() ? 0.01 : 0.8,
                 ease: 'power2.inOut',
                 onComplete: () => {
                     setIsAnimating(false);
@@ -500,16 +561,20 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     useFrame((state, delta) => {
         if (!towerRef.current) return;
+        const reduced = prefersReducedMotion();
 
-        // Auto-rotate and Physics when idle
+        // Auto-rotate and Physics when idle (halted under prefers-reduced-motion unless user actively scrolls)
         if (!isDraggingRef.current && !isAnimating && !selectedMonitor) {
-            towerRef.current.rotation.y += autoRotationSpeed.current * delta + rotationVelocity.current;
+            const idleRot = reduced ? 0 : autoRotationSpeed.current * delta;
+            towerRef.current.rotation.y += idleRot + rotationVelocity.current;
             rotationVelocity.current *= FRICTION;
 
-            // Decay fall speed back to base speed (but keep direction!)
-            // If going down (>0), drift to positive base. If going up (<0), drift to negative base.
-            const targetDrift = fallSpeed.current > 0 ? BASE_FALL_SPEED : -BASE_FALL_SPEED;
+            // Decay fall speed back to base speed (or 0 under reduced motion)
+            const targetDrift = reduced ? 0 : (fallSpeed.current > 0 ? BASE_FALL_SPEED : -BASE_FALL_SPEED);
             fallSpeed.current = THREE.MathUtils.lerp(fallSpeed.current, targetDrift, 1.0 - SPEED_DECAY);
+            if (reduced && Math.abs(fallSpeed.current) < 0.005) {
+                fallSpeed.current = 0;
+            }
 
             // totalHeight is now pre-computed in useMemo for performance
             // Update all monitor offsets and positions in a single loop (no child useFrames needed)
