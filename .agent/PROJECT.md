@@ -1,19 +1,14 @@
-# 🎨 Portfolio ITOM - Project Documentation
+# Harshit Ranjan — 3D Portfolio Documentation
 
 > **For AI Agents**: Read this file first to understand the project before making changes.
 
 ## 📋 Project Overview
 
-This is an **immersive 3D portfolio website** built with React Three Fiber. The user navigates through an infinite corridor with doors leading to different "rooms" (sections). The entire visual style is **hand-drawn black/white sketch aesthetic**.
-
-### Key Experience Flow
-1. **Entrance** → User enters through an animated door
-2. **Infinity Corridor** → Endless corridor with doors on both sides
-3. **Rooms** → Each door leads to a unique interactive section:
-   - 🖼️ **Gallery** - Projects hanging on clothesline
-   - 💼 **Studio** - Infinite tower of content monitors
-   - 👤 **About** - Flying through clouds/sky
-   - 📬 **Contact** - Dock/pier with message in a bottle
+This is an **immersive interactive 3D portfolio** for **Harshit Ranjan** built with React Three Fiber, Three.js, GSAP, and Vite. The user navigates through an infinite corridor with doors leading to four rooms driven by centralized local data in `src/data/portfolioData.js`:
+   - 🖼️ **Gallery (`/gallery`)** - Resume projects hanging on a clothesline with click-to-open detail panel
+   - 💼 **Studio (`/studio`)** - Rotating 3D tower for Experience, Skills, Education & Certifications
+   - 👤 **About (`/about`)** - Flight through clouds sharing bio, milestones & interactive skill balloons
+   - 📬 **Contact (`/contact`)** - Pier scene with Email, Phone, Social Barrels & Download Resume PDF
 
 ---
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAudio } from './AudioManager';
-import posthog from 'posthog-js';
+
+const ACHIEVEMENTS_STORAGE_KEY = 'harshit_portfolio_achievements';
 
 const AchievementsContext = createContext();
 
@@ -22,7 +23,7 @@ export const AchievementsProvider = ({ children }) => {
     // Load completed achievements from local storage
     const [completed, setCompleted] = useState(() => {
         try {
-            const saved = localStorage.getItem('itom_achievements');
+            const saved = localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
             if (saved) {
                 const parsed = JSON.parse(saved);
                 // Wrzucamy do pule, ale ignorujemy 'corridor_enter' żeby tooltip wejściowy zawsze się pojawiał
@@ -96,7 +97,7 @@ export const AchievementsProvider = ({ children }) => {
     // Save to localStorage when completed changes
     useEffect(() => {
         const toSave = completed.filter(id => id !== 'corridor_enter');
-        localStorage.setItem('itom_achievements', JSON.stringify(toSave));
+        localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(toSave));
     }, [completed]);
 
     const showTutorial = useCallback((id) => {
@@ -119,18 +120,9 @@ export const AchievementsProvider = ({ children }) => {
                 const updated = [...prev, id];
                 // Save locally excluding corridor_enter
                 const toSave = updated.filter(item => item !== 'corridor_enter');
-                localStorage.setItem('itom_achievements', JSON.stringify(toSave));
+                localStorage.setItem(ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(toSave));
                 return updated;
             });
-
-            // Send event to PostHog
-            const achievementData = ACHIEVEMENTS[id];
-            if (achievementData) {
-                posthog.capture('achievement_unlocked', {
-                    achievement_id: id,
-                    achievement_title: achievementData.title,
-                });
-            }
 
             // Trigger sound effect
             playUnlockChime();

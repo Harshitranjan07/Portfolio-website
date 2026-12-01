@@ -1,60 +1,64 @@
 import { useScene } from '../../context/SceneContext';
-import { useGalleryProjects, useStudioContent, useAwards } from '../../hooks/useSanityData';
+import {
+    PERSON_PROFILE,
+    GALLERY_PROJECTS,
+    STUDIO_ITEMS,
+    ABOUT_AWARDS_PLACEHOLDER,
+    EDUCATION_ENTRIES,
+    SKILL_CATEGORIES,
+} from '../../data/portfolioData';
 import '../../styles/ScreenReaderOverlay.scss';
 
 /**
- * ScreenReaderOverlay — A7 Accessibility
- * 
- * Invisible HTML layer providing screen reader access to 3D canvas content.
- * Contains buttons/links matching interactive 3D elements (doors, rooms).
- * Visually hidden via .sr-only but fully accessible to assistive tech.
+ * ScreenReaderOverlay — Accessibility DOM layer
+ *
+ * Visually hidden semantic navigation mirror for screen readers and keyboard navigation.
  */
 const ScreenReaderOverlay = () => {
     const { hasEntered, isInRoom, currentRoom, teleportTo, requestExit } = useScene();
-    
-    // Pobieranie danych do wygenerowania niewidocznego HTML-a dla SEO / robotów
-    const projects = useGalleryProjects();
-    const studio = useStudioContent();
-    const awards = useAwards();
+
+    const projects = GALLERY_PROJECTS;
+    const studio = STUDIO_ITEMS;
+    const awards = ABOUT_AWARDS_PLACEHOLDER;
 
     return (
         <div className="sr-overlay" role="complementary" aria-label="Accessible navigation for 3D portfolio">
-            {/* Skip to content link */}
             <a href="#sr-main-nav" className="sr-only sr-focusable">
                 Skip to accessible navigation
             </a>
 
-            {/* Main accessible navigation */}
             <nav id="sr-main-nav" className="sr-only" aria-label="Portfolio rooms">
-                <h1>ITom — Creative Developer Portfolio</h1>
+                <h1>{PERSON_PROFILE.name} — {PERSON_PROFILE.title} Portfolio</h1>
                 <h2>Portfolio Navigation</h2>
 
                 {!hasEntered && (
-                    <p>Welcome to ITom's interactive 3D portfolio. Click or press Enter on the doors to enter.</p>
+                    <p>
+                        Welcome to {PERSON_PROFILE.name}&apos;s interactive 3D portfolio. Press Enter or click the entrance doors to enter.
+                    </p>
                 )}
 
                 {hasEntered && !isInRoom && (
                     <>
-                        <p>You are in the corridor. Choose a room to explore:</p>
+                        <p>You are in the 3D corridor. Choose a room to explore:</p>
                         <ul>
                             <li>
                                 <button onClick={() => teleportTo('about')} type="button">
-                                    About — My story, skills, and journey
+                                    About — Bio, education, and interactive skills
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('gallery')} type="button">
-                                    The Gallery — My projects and work
+                                    The Gallery — Selected and featured engineering projects
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('contact')} type="button">
-                                    Contact — Get in touch with me
+                                    Contact — Email, links, and resume download
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('studio')} type="button">
-                                    The Studio — Technologies and experience
+                                    The Studio — Experience, skills, education, and certifications
                                 </button>
                             </li>
                         </ul>
@@ -73,74 +77,85 @@ const ScreenReaderOverlay = () => {
                             Go back to corridor
                         </button>
 
-                        {/* Room-specific content descriptions */}
                         {currentRoom === 'about' && (
                             <div aria-label="About room content">
-                                <h3>About Me</h3>
-                                <p>This room contains my personal story, awards, journey milestones, and technology skills displayed as interactive balloons.</p>
-                                
-                                {awards && (
+                                <h3>About {PERSON_PROFILE.name}</h3>
+                                <p>{PERSON_PROFILE.summary}</p>
+                                <h4>Skills &amp; Tech Stack</h4>
+                                <ul>
+                                    {SKILL_CATEGORIES.map((cat) => (
+                                        <li key={cat.id}>
+                                            <strong>{cat.label}:</strong> {cat.items.join(', ')}
+                                        </li>
+                                    ))}
+                                </ul>
+                                {awards?.sotd?.items && (
                                     <section>
-                                        <h4>My Awards</h4>
+                                        <h4>{awards.sotd.title}</h4>
                                         <ul>
-                                            {awards.sotd && awards.sotd.items && awards.sotd.items.map((a, i) => (
-                                                <li key={i}>{a.label} - {a.date} {a.url && <a href={a.url}>View</a>}</li>
-                                            ))}
-                                            {awards.sotm && awards.sotm.items && awards.sotm.items.map((a, i) => (
-                                                <li key={i}>{a.label} - {a.date} {a.url && <a href={a.url}>View</a>}</li>
-                                            ))}
-                                            {awards.other && awards.other.items && awards.other.items.map((a, i) => (
-                                                <li key={i}>{a.label} - {a.date} {a.url && <a href={a.url}>View</a>}</li>
+                                            {awards.sotd.items.map((a, i) => (
+                                                <li key={i}>{a.label} ({a.date})</li>
                                             ))}
                                         </ul>
                                     </section>
                                 )}
                             </div>
                         )}
+
                         {currentRoom === 'gallery' && (
                             <div aria-label="Gallery room content">
-                                <h3>My Projects</h3>
-                                <p>Browse through my portfolio projects displayed on paper cards. Click on a project card to see details and visit the live site.</p>
-                                
-                                {projects && projects.length > 0 && (
-                                    <ul>
-                                        {projects.map((p, i) => (
-                                            <li key={i}>
-                                                <h4>{p.title}</h4>
-                                                <p>{p.description}</p>
-                                                {p.url && <a href={p.url}>Visit {p.title}</a>}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
+                                <h3>Projects</h3>
+                                <p>Inspect engineering project cards, view tech tags, and open GitHub repositories or live demos.</p>
+                                <ul>
+                                    {projects.map((p) => (
+                                        <li key={p.id}>
+                                            <h4>{p.title} — {p.subtitle}</h4>
+                                            <p>{p.description}</p>
+                                            {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noopener noreferrer">{p.title} GitHub</a>}
+                                            {p.url && p.url !== p.githubUrl && (
+                                                <a href={p.url} target="_blank" rel="noopener noreferrer">{p.liveLabel || 'Live Demo'}</a>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
                         )}
+
                         {currentRoom === 'contact' && (
                             <div aria-label="Contact room content">
-                                <h3>Contact Me</h3>
-                                <p>Find my social media links displayed as floating barrels. Click to visit my profiles on LinkedIn, GitHub, and other platforms.</p>
+                                <h3>Contact &amp; Links</h3>
+                                <p>Location: {PERSON_PROFILE.location}</p>
+                                <ul>
+                                    <li><a href={`mailto:${PERSON_PROFILE.email}`}>Email: {PERSON_PROFILE.email}</a></li>
+                                    <li><a href={PERSON_PROFILE.phoneHref}>Phone: {PERSON_PROFILE.phone}</a></li>
+                                    <li><a href={PERSON_PROFILE.resumeUrl} download="Harshit_Ranjan_Resume.pdf">Download Resume (PDF)</a></li>
+                                    {Object.entries(PERSON_PROFILE.links).map(([label, href]) => (
+                                        <li key={label}><a href={href} target="_blank" rel="noopener noreferrer">{label}</a></li>
+                                    ))}
+                                </ul>
                             </div>
                         )}
+
                         {currentRoom === 'studio' && (
                             <div aria-label="Studio room content">
-                                <h3>The Studio</h3>
-                                <p>Explore my experience and skills on rotating monitors. Click a monitor to read detailed information about my work.</p>
-
-                                {studio && studio.length > 0 && (
-                                    <ul>
-                                        {studio.map((s, i) => (
-                                            <li key={i}>
-                                                <h4>{s.title} ({s.platform})</h4>
-                                                <p>{s.description}</p>
-                                                {s.url && <a href={s.url}>View content</a>}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
+                                <h3>Experience, Skills, Education &amp; Certifications</h3>
+                                <ul>
+                                    {studio.map((s) => (
+                                        <li key={s.id}>
+                                            <h4>{s.title} ({s.platform})</h4>
+                                            <p>{s.description}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <h4>Education</h4>
+                                <ul>
+                                    {EDUCATION_ENTRIES.map((edu) => (
+                                        <li key={edu.id}>{edu.degree} — {edu.institution} ({edu.status})</li>
+                                    ))}
+                                </ul>
                             </div>
                         )}
 
-                        {/* Quick navigation to other rooms */}
                         <h3>Quick Navigation</h3>
                         <ul>
                             {currentRoom !== 'about' && (
@@ -160,7 +175,6 @@ const ScreenReaderOverlay = () => {
                 )}
             </nav>
 
-            {/* Live region for state changes */}
             <div aria-live="polite" aria-atomic="true" className="sr-only">
                 {isInRoom && `Entered ${currentRoom} room`}
             </div>

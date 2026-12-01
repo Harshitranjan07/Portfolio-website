@@ -31,7 +31,7 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
     useFrame(() => {
         if (isDone || completeFired.current) return;
 
-        // Wait until Sanity data is loaded before starting warmup
+        // Wait until local portfolio data state is ready before starting warmup
         if (!isSanityDataLoaded()) return;
 
         frameCount.current++;

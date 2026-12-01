@@ -12,28 +12,33 @@ import { useScene } from '../context/SceneContext';
 const ROOM_META = {
     null: {
         path: '/',
-        title: 'ITom — Creative 3D Portfolio',
-        description: 'Interactive 3D developer portfolio by Tomasz "ITom" Szmajda. Explore WebGL experiments, React projects & GSAP animations in a hand-drawn gallery.',
+        title: 'Harshit Ranjan | Full-Stack & AI/ML Developer — 3D Portfolio',
+        description:
+            'Interactive 3D developer portfolio of Harshit Ranjan, a 2nd-year B.Tech Computer Science (AI/ML) student building full-stack MERN/Node.js web apps and native Kotlin Android applications.',
     },
     about: {
         path: '/about',
-        title: 'About Me — ITom Portfolio',
-        description: 'Learn about Tomasz "ITom" Szmajda — a creative frontend developer specializing in 3D web experiences, React, Three.js, and GSAP animations.',
+        title: 'About Me — Harshit Ranjan Portfolio',
+        description:
+            'Learn about Harshit Ranjan — 2nd-year B.Tech CSE (AI/ML) student at Mirai School of Technology specializing in full-stack Node.js, Express, MongoDB, Kotlin Android, and C++ DSA.',
     },
     gallery: {
         path: '/gallery',
-        title: 'Gallery & Projects — ITom Portfolio',
-        description: 'Browse the interactive 3D gallery of web development projects by ITom. Each project is displayed as a hand-drawn card you can flip and explore.',
+        title: 'Projects Gallery — Harshit Ranjan Portfolio',
+        description:
+            'Explore Harshit Ranjan’s engineering projects: ORAEL, BRIO (Kotlin Android), BuyWise, Shop Inventory Stock Management System (MERN), and MeterRead.',
     },
     studio: {
         path: '/studio',
-        title: 'The Studio — ITom Portfolio',
-        description: 'Explore ITom\'s content studio — YouTube videos, blog posts, and TikToks displayed on floating monitors in an immersive 3D space.',
+        title: 'Skills, Education & Experience — Harshit Ranjan Portfolio',
+        description:
+            'View Harshit Ranjan’s technical skills (C++, JavaScript, Python, Kotlin, Node.js, Express, MongoDB, React), education, competitive programming links, and internship availability.',
     },
     contact: {
         path: '/contact',
-        title: 'Contact — ITom Portfolio',
-        description: 'Get in touch with Tomasz "ITom" Szmajda. Find social media links and contact information in this interactive 3D contact room.',
+        title: 'Contact & Resume — Harshit Ranjan Portfolio',
+        description:
+            'Get in touch with Harshit Ranjan via email (ara.harshitraj@gmail.com), GitHub, LinkedIn, LeetCode, CodeChef, Codeforces, or download his resume PDF.',
     },
 };
 
@@ -81,13 +86,16 @@ export function useDocumentMeta() {
         const ogDesc = document.querySelector('meta[property="og:description"]');
         if (ogDesc) ogDesc.setAttribute('content', meta.description);
 
-        const ogUrl = document.querySelector('meta[property="og:url"]');
-        if (ogUrl) ogUrl.setAttribute('content', `https://itomdev.com${meta.path}`);
+        const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
+        const fullUrl = origin ? `${origin}${meta.path}` : meta.path;
 
-        // Update canonical link to ensure virtual routes are correctly indexable as separate pages
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute('content', fullUrl);
+
+        // Update canonical link if present in document
         const canonicalTag = document.querySelector('link[rel="canonical"]');
         if (canonicalTag) {
-            canonicalTag.setAttribute('href', `https://itomdev.com${meta.path}`);
+            canonicalTag.setAttribute('href', fullUrl);
         }
 
         // Push to browser history (only if not handling a popstate event and room actually changed)
