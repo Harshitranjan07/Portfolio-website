@@ -64,6 +64,18 @@ const GlobalOverlay = () => {
 
     const content = overlayContent || cachedContent || dummyGridContent;
 
+    // Keyboard Escape closes any open detail/award overlay
+    useEffect(() => {
+        if (!overlayContent) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                closeOverlay();
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [overlayContent, closeOverlay]);
+
     // Propagate animateOpen state to control CSS transitions
     return <ContentCard content={content} isOpen={animateOpen} onClose={closeOverlay} isMobile={isMobile} />;
 };
@@ -438,7 +450,10 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     }}
                                         onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-5px)'}
                                         onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-                                        onClick={() => window.open(item.url || content.url || '#', '_blank')}
+                                        onClick={() => {
+                                            const targetUrl = item.url || content.url;
+                                            if (targetUrl) window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                                        }}
                                     >
                                         <div style={{
                                             position: 'relative',
@@ -494,6 +509,134 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 </div>
                             )}
                         </div>
+                    ) : content.layout === 'project_detail' ? (
+                        /* === LAYOUT: GALLERY PROJECT DETAIL === */
+                        <>
+                            {content.subtitle && (
+                                <p style={{
+                                    fontSize: '1.05rem',
+                                    fontWeight: 700,
+                                    color: '#333',
+                                    margin: '-0.6rem 0 0 0',
+                                    ...getStaggerStyle(140)
+                                }}>
+                                    {content.subtitle}
+                                </p>
+                            )}
+
+                            {content.summary && (
+                                <p style={{
+                                    fontSize: '0.95rem',
+                                    fontWeight: 600,
+                                    color: '#1a1a1a',
+                                    backgroundColor: 'rgba(0,0,0,0.04)',
+                                    padding: '0.65rem 0.85rem',
+                                    borderLeft: '3px solid #1a1a1a',
+                                    margin: 0,
+                                    lineHeight: 1.45,
+                                    ...getStaggerStyle(180)
+                                }}>
+                                    {content.summary}
+                                </p>
+                            )}
+
+                            {content.highlights && content.highlights.length > 0 ? (
+                                <ul style={{
+                                    margin: 0,
+                                    paddingLeft: '1.15rem',
+                                    lineHeight: 1.55,
+                                    color: '#333',
+                                    fontSize: '0.92rem',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '0.5rem',
+                                    ...getStaggerStyle(240)
+                                }}>
+                                    {content.highlights.map((pt, idx) => (
+                                        <li key={idx}>{pt}</li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p
+                                    ref={descriptionRef}
+                                    style={{
+                                        lineHeight: 1.6,
+                                        color: '#333',
+                                        fontSize: '0.95rem',
+                                        margin: 0,
+                                        ...getStaggerStyle(240)
+                                    }}
+                                >
+                                    {content.description}
+                                </p>
+                            )}
+
+                            {content.tags && content.tags.length > 0 && (
+                                <div style={{
+                                    display: 'flex',
+                                    flexWrap: 'wrap',
+                                    gap: '0.45rem',
+                                    ...getStaggerStyle(300)
+                                }}>
+                                    {content.tags.map((tag, idx) => (
+                                        <span key={idx} style={{
+                                            fontSize: '0.78rem',
+                                            fontWeight: 700,
+                                            padding: '0.25rem 0.65rem',
+                                            border: '1.5px solid #1a1a1a',
+                                            borderRadius: '999px',
+                                            backgroundColor: '#fafafa',
+                                        }}>
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            {content.isLiveUrlPlaceholder && (
+                                <p style={{
+                                    fontSize: '0.82rem',
+                                    color: '#7a5200',
+                                    backgroundColor: '#fff6d6',
+                                    border: '1px dashed #b38200',
+                                    padding: '0.5rem 0.7rem',
+                                    margin: 0,
+                                    ...getStaggerStyle(340)
+                                }}>
+                                    Live Demo URL not listed in resume — placeholder tracked in TODO_CONTENT.md.
+                                </p>
+                            )}
+
+                            <div style={{
+                                marginTop: 'auto',
+                                paddingTop: '0.8rem',
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: '0.75rem',
+                                ...getStaggerStyle(380)
+                            }}>
+                                {content.githubUrl && (
+                                    <a
+                                        href={content.githubUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="studio-action-button"
+                                    >
+                                        GitHub Repo ↗
+                                    </a>
+                                )}
+                                {content.url && content.url !== content.githubUrl && !content.isLiveUrlPlaceholder && (
+                                    <a
+                                        href={content.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="studio-action-button"
+                                    >
+                                        {content.liveLabel || 'Live Demo'} ↗
+                                    </a>
+                                )}
+                            </div>
+                        </>
                     ) : (
                         /* === LAYOUT: DEFAULT (The Studio Style) === */
                         <>
@@ -527,20 +670,22 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             </p>
 
                             {/* Action Button */}
-                            <div style={{
-                                marginTop: 'auto',
-                                paddingTop: '1rem',
-                                ...getStaggerStyle(400)
-                            }}>
-                                <a
-                                    href={content.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="studio-action-button"
-                                >
-                                    Open Link ↗
-                                </a>
-                            </div>
+                            {content.url && (
+                                <div style={{
+                                    marginTop: 'auto',
+                                    paddingTop: '1rem',
+                                    ...getStaggerStyle(400)
+                                }}>
+                                    <a
+                                        href={content.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="studio-action-button"
+                                    >
+                                        {content.isPlaceholder ? 'Download Resume / View PDF ↗' : 'Open Link ↗'}
+                                    </a>
+                                </div>
+                            )}
                         </>
                     )}
                 </div>

@@ -332,7 +332,7 @@ export const STUDIO_ITEMS = [
         description:
             'Placeholder: No formal certifications are listed on the current resume. Add verified courses, cloud badges, or hackathon certificates here and update TODO_CONTENT.md.',
         date: 'Placeholder',
-        url: PERSON_PROFILE.links.linkedin,
+        url: null,
         texture: '/textures/studio/certifications_placeholder.webp',
         paintedTexture: '/textures/studio/certifications_placeholder_painted.webp',
         isPlaceholder: true,
@@ -379,13 +379,13 @@ export const FAQ_ITEMS = [
 
 export const ABOUT_BALLOON_SKILLS = [
     { key: 'cpp', label: 'C++ (STL)', texture: '/textures/about/balloon_cpp.webp', painted: '/textures/about/balloon_cpp_painted.webp' },
-    { key: 'js', label: 'JavaScript', texture: '/textures/about/balloon_js.webp', painted: '/textures/about/balloon_js_painted.webp' },
+    { key: 'js', label: 'JavaScript', texture: '/textures/about/JSSREDNIBALON.webp', painted: '/textures/about/JSSREDNIBALON_painted.webp' },
     { key: 'python', label: 'Python', texture: '/textures/about/balloon_python.webp', painted: '/textures/about/balloon_python_painted.webp' },
     { key: 'kotlin', label: 'Kotlin', texture: '/textures/about/balloon_kotlin.webp', painted: '/textures/about/balloon_kotlin_painted.webp' },
     { key: 'node', label: 'Node.js', texture: '/textures/about/balloon_node.webp', painted: '/textures/about/balloon_node_painted.webp' },
     { key: 'express', label: 'Express.js', texture: '/textures/about/balloon_express.webp', painted: '/textures/about/balloon_express_painted.webp' },
     { key: 'mongo', label: 'MongoDB', texture: '/textures/about/balloon_mongo.webp', painted: '/textures/about/balloon_mongo_painted.webp' },
-    { key: 'react', label: 'React.js', texture: '/textures/about/balloon_react.webp', painted: '/textures/about/balloon_react_painted.webp' },
-    { key: 'git', label: 'Git & GitHub', texture: '/textures/about/balloon_git.webp', painted: '/textures/about/balloon_git_painted.webp' },
+    { key: 'react', label: 'React.js', texture: '/textures/about/reactduzybalon.webp', painted: '/textures/about/reactduzybalon_painted.webp' },
+    { key: 'git', label: 'Git & GitHub', texture: '/textures/about/gitmalybalon.webp', painted: '/textures/about/gitmalybalon_painted.webp' },
     { key: 'aiml', label: 'NumPy / Pandas', texture: '/textures/about/balloon_aiml.webp', painted: '/textures/about/balloon_aiml_painted.webp' },
 ];

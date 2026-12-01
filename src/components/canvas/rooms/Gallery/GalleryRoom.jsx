@@ -12,7 +12,7 @@ import PaperMaterial from './PaperMaterial';
 import GalleryClouds from './GalleryClouds';
 import { useAudio } from '../../../../context/AudioManager';
 import { usePaintMaterial } from './usePaintMaterial';
-import { useGalleryProjects } from '../../../../hooks/useSanityData';
+import { GALLERY_PROJECTS } from '../../../../data/portfolioData';
 
 // Reusable Vector3 to avoid allocations in useFrame
 const _tempScale = new THREE.Vector3();
@@ -33,48 +33,10 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
     rolloff: 2        // How fast the sound fades away (exponential)
 };
 
-// Define the unique projects and their textures
-const FALLBACK_PROJECTS = [
-    {
-        id: 'monetune',
-        title: 'MONETUNE',
-        front: '/textures/gallery/monetuneprzod.webp',
-        painted: '/textures/gallery/monetuneprzod_painted.webp',
-        url: 'https://monetune.pl',
-        description: 'MoneTune is a step-by-step blueprint that teaches beginners how to generate passive income using AI-created music. Without any musical skills, you will learn how to easily produce professional tracks, publish them on platforms like Spotify, and monetize your digital assets.',
-        techStack: ['/textures/gallery/wordpresslogo.webp', '/textures/gallery/elementorlogo.webp', '/textures/gallery/phplogo.webp', '/textures/gallery/csslogo.webp']
-    },
-    {
-        id: 'timber',
-        title: 'TIMBERKITTY',
-        front: '/textures/gallery/timberkittyprzod.webp',
-        painted: '/textures/gallery/timberkittyprzod_painted.webp',
-        url: 'https://timberkitty.netlify.app',
-        description: 'TimberKitty is an addictive, free-to-play browser arcade game built in pure JavaScript. Players control a lumberjack cat to chop wood, save birds, complete daily missions, and compete on global leaderboards.',
-        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp', '/textures/gallery/firebaselogo.webp']
-    },
-    {
-        id: 'young',
-        title: 'YOUNG MULTI',
-        front: '/textures/gallery/youngmultiprzod.webp',
-        painted: '/textures/gallery/youngmultiprzod_painted.webp',
-        url: 'https://young-multi-strona.netlify.app',
-        description: 'A sleek, modern concept website dedicated to the Polish rapper and creator Young Multi. It serves as a promotional landing page designed to highlight his personal brand, music, and online presence.',
-        techStack: ['/textures/gallery/reactlogo.webp', '/textures/gallery/tailwindlogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/netlifylogo.webp']
-    },
-    {
-        id: 'bio',
-        title: 'BIO',
-        front: '/textures/gallery/bioprzod.webp',
-        painted: '/textures/gallery/bioprzod_painted.webp',
-        url: 'https://tomkingbio.netlify.app',
-        description: 'A fast, modern personal bio page serving as a central hub for my digital footprint. It showcases my latest coding projects, web development services, YouTube videos, and recommended music artists.',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp', '/textures/gallery/jslogo.webp', '/textures/gallery/netlifylogo.webp']
-    },
-];
+const FALLBACK_PROJECTS = GALLERY_PROJECTS;
 
-const PROJECT_COUNT = 10; // Keep the count for the infinite scroll feel
-const GAP = 2.5;
+const PROJECT_COUNT = GALLERY_PROJECTS.length; // 5 distinct resume projects
+const GAP = 3.2;
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
 const BIRD_WIDTH = 0.49;
@@ -86,7 +48,7 @@ const BIRD_HEIGHT = 0.35;
 const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
-    const { openOverlay, isTeleporting } = useScene();
+    const { openOverlay, closeOverlay, overlayContent, isTeleporting } = useScene();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -155,25 +117,60 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
 
+        const openProjectOverlay = (proj) => {
+            openOverlay({
+                layout: 'project_detail',
+                ...proj,
+                platformConfig: {
+                    label: proj.badge || 'PROJECT',
+                    color: '#1a1a1a',
+                    icon: '🚀',
+                },
+            });
+        };
+
         if (selectedCard === clickedIndex) {
             setGlobalIsAnimating(true);
+            closeOverlay();
             await cardRefs.current[clickedIndex].closeCard();
             setSelectedCard(null);
             setGlobalIsAnimating(false);
         } else if (selectedCard !== null) {
             setGlobalIsAnimating(true);
+            closeOverlay();
             await cardRefs.current[selectedCard].closeCard();
             setSelectedCard(null);
             await cardRefs.current[clickedIndex].openCard();
             setSelectedCard(clickedIndex);
             setGlobalIsAnimating(false);
+            openProjectOverlay(projects[clickedIndex]);
         } else {
             setGlobalIsAnimating(true);
             await cardRefs.current[clickedIndex].openCard();
             setSelectedCard(clickedIndex);
             setGlobalIsAnimating(false);
+            openProjectOverlay(projects[clickedIndex]);
         }
     };
+
+    // Keep 3D flipped card synchronized when overlay is closed via X, backdrop, or Escape
+    const prevOverlayRef = useRef(null);
+    useEffect(() => {
+        if (
+            prevOverlayRef.current?.layout === 'project_detail' &&
+            !overlayContent &&
+            selectedCard !== null &&
+            !globalIsAnimating
+        ) {
+            const idx = selectedCard;
+            setGlobalIsAnimating(true);
+            cardRefs.current[idx]?.closeCard().then(() => {
+                setSelectedCard(null);
+                setGlobalIsAnimating(false);
+            });
+        }
+        prevOverlayRef.current = overlayContent;
+    }, [overlayContent, selectedCard, globalIsAnimating]);
 
     // Track if we've signaled ready
     const hasSignaledReady = useRef(false);
@@ -208,9 +205,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // We use matchMedia('(hover: hover)') to detect devices with a cursor/hover capability
     const [canHover, setCanHover] = useState(() => typeof window !== 'undefined' ? window.matchMedia('(hover: hover)').matches : true);
 
-    // Pobieranie danych z Sanity.io (fallback do starych danych)
-    const sanityProjects = useGalleryProjects();
-    const activeProjects = sanityProjects || FALLBACK_PROJECTS;
+    const activeProjects = FALLBACK_PROJECTS;
 
     useEffect(() => {
         const mq = window.matchMedia('(hover: hover)');
@@ -235,9 +230,9 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // We use the same conditional logic: painted on desktop, regular on touch
     const allLogos = useMemo(() => {
         const names = [
-            'csslogo', 'elementorlogo', 'firebaselogo', 'htmllogo',
-            'jslogo', 'netlifylogo', 'phplogo', 'reactlogo',
-            'tailwindlogo', 'wordpresslogo'
+            'csslogo', 'htmllogo', 'jslogo', 'netlifylogo', 'reactlogo',
+            'kotlinlogo', 'androidlogo', 'privacylogo', 'githublogo',
+            'ailogo', 'mongodblogo', 'expresslogo', 'nodelogo'
         ];
         return names.map(name => {
             if (!canHover) return `/textures/gallery/${name}.webp`;
@@ -807,8 +802,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     playPaperSound();
 
                     const isMobile = window.innerWidth < 768;
-                    const targetX_World = 0;
-                    const targetY_World = isMobile ? -0.2 : 0.1;
+                    const targetX_World = isMobile ? 0 : -0.9;
+                    const targetY_World = isMobile ? 0.35 : 0.1;
                     const targetZ_World = isMobile ? 0.5 : 1.5;
 
                     const parentPos = cardRef.current.position;
@@ -1178,7 +1173,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         onClick={(e) => {
                             if (isSelected && !isTransitioning) {
                                 e.stopPropagation();
-                                window.open(project.url, '_blank');
+                                const targetUrl = project.isLiveUrlPlaceholder ? project.githubUrl : (project.url || project.githubUrl);
+                                if (targetUrl) window.open(targetUrl, '_blank', 'noopener,noreferrer');
                             }
                         }}
                         onPointerEnter={(e) => {
@@ -1231,7 +1227,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         textAlign="center"
                         fillOpacity={0} // Start hidden
                     >
-                        {project.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco."}
+                        {project.summary || project.description}
                     </Text>
                 </group>
 

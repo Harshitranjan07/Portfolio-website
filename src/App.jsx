@@ -11,6 +11,7 @@ import { PerformanceProvider, usePerformance } from './context/PerformanceContex
 import { SceneProvider, useScene } from './context/SceneContext';
 import NavigationUI from './components/ui/NavigationUI';
 import GlobalOverlay from './components/ui/GlobalOverlay';
+import ContactDock from './components/ui/ContactDock';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { loadSanityData } from './hooks/useSanityData';
@@ -195,6 +196,7 @@ function AppContent() {
             <>
               <NavigationUI />
               <GlobalOverlay />
+              <ContactDock />
               <PaperTransition />
               <ScreenReaderOverlay />
             </>

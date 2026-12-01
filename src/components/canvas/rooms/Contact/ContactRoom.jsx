@@ -17,6 +17,7 @@ import { useAudio } from '../../../../context/AudioManager';
 // ============================================
 import { useTexture } from '@react-three/drei';
 import { usePaintMaterial } from '../Gallery/usePaintMaterial';
+import { PERSON_PROFILE } from '../../../../data/portfolioData';
 
 const WAVE_LAYERS = 4;
 
@@ -248,42 +249,18 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [hasSignaledReady.current, showRoom, camera]);
 
     const handleMailSelect = () => {
-        // Awaryjne przekierowanie mailto:
-        window.location.href = 'mailto:tomszma12@gmail.com';
+        unlockAchievement('contact_choose');
+        window.location.href = `mailto:${PERSON_PROFILE.email}`;
+    };
 
-        /* 
-        setShowSelection(false);
-
-        // Trigger the look down sequence
-        hasAnimatedDown.current = true;
-        hasExitTriggered.current = false;
-
-        // Capture landing rotation (usually 0,0,0)
-        targetRotX.current = camera.rotation.x;
-        targetRotY.current = camera.rotation.y;
-        targetRotZ.current = camera.rotation.z;
-
-        // Start sequence directly
-        setCurrentPhase(PHASE.LOOKING_DOWN);
-
-        // 1. SET X (Looking down)
-        targetRotX.current = CAMERA_SETTINGS.lookDownAngle;
-
-        // 2. SET Y (Turning)
-        if (CAMERA_SETTINGS.forceCenterY !== null) {
-            targetRotY.current = CAMERA_SETTINGS.forceCenterY;
-        }
-
-        // 3. SET Z (Tilt)
-        if (CAMERA_SETTINGS.forceStraightZ !== null) {
-            targetRotZ.current = CAMERA_SETTINGS.forceStraightZ;
-        }
-
-        // Phase transition
-        setTimeout(() => {
-            setCurrentPhase(PHASE.WRITING);
-        }, 1500);
-        */
+    const handleResumeDownload = () => {
+        unlockAchievement('contact_choose');
+        const a = document.createElement('a');
+        a.href = PERSON_PROFILE.resumeUrl;
+        a.download = 'Harshit_Ranjan_Resume.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
     };
 
     // Frame Loop
@@ -296,7 +273,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             if (frameCount.current >= FRAMES_TO_WAIT) {
                 hasSignaledReady.current = true;
                 onReady?.();
-                if (!isWarmup) setTimeout(() => showTutorial('contact_submit'), 2000);
+                if (!isWarmup) setTimeout(() => showTutorial('contact_choose'), 2000);
             }
         }
 
@@ -397,54 +374,82 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 ))}
             </group>
 
-            {/* 🛢️ SOCIAL BARRELS (Floating in water) */}
-            {/* LINKEDIN */}
+            {/* 🛢️ SOCIAL & CONTACT BARRELS (Floating in water) */}
             <SocialBarrel
-                position={isMobile ? [-1.2, 0.5, -10] : [-3, 0.5, -10]}
+                position={isMobile ? [-1.3, 0.5, -10] : [-3.2, 0.5, -10]}
                 rotation={[0, 0.2, 0]}
                 texturePath="/textures/contact/beczka.webp"
                 label="LINKEDIN"
-                onClick={() => window.open('https://www.linkedin.com/in/tomasz-szmajda-259337305/', '_blank')}
+                onClick={() => {
+                    unlockAchievement('contact_choose');
+                    window.open(PERSON_PROFILE.links.linkedin, '_blank', 'noopener,noreferrer');
+                }}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
-            {/* GITHUB */}
             <SocialBarrel
-                position={isMobile ? [-1.5, -0.3, -7] : [-5, -0.3, -8]}
+                position={isMobile ? [-1.5, -0.3, -7.5] : [-5, -0.3, -8]}
                 rotation={[0, 0.3, 0]}
                 texturePath="/textures/contact/beczka.webp"
                 label="GITHUB"
-                onClick={() => window.open('https://github.com/ITomPoland', '_blank')}
+                onClick={() => {
+                    unlockAchievement('contact_choose');
+                    window.open(PERSON_PROFILE.links.github, '_blank', 'noopener,noreferrer');
+                }}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
-            {/* FACEBOOK */}
             <SocialBarrel
-                position={isMobile ? [1.2, 0.5, -10] : [3, 0.5, -10]}
-                rotation={[0, -0.2, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="FACEBOOK"
-                onClick={() => window.open('https://www.facebook.com/people/ITom/61586563487664/', '_blank')}
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* INSTAGRAM */}
-            <SocialBarrel
-                position={isMobile ? [1.5, -0.3, -7] : [5, -0.3, -8]}
-                rotation={[0, -0.3, 0]}
-                texturePath="/textures/contact/beczka.webp"
-                label="INSTAGRAM"
-                onClick={() => window.open('https://www.instagram.com/itom.dev/', '_blank')}
-                paintOnBeforeCompile={onBeforeCompile}
-                paintUniforms={uniformsData}
-            />
-            {/* MAIL (Triggers animation) */}
-            <SocialBarrel
-                position={isMobile ? [0, -0.7, -6] : [0, -0.7, -7]}
+                position={isMobile ? [0, 0.7, -11] : [0, 0.65, -11]}
                 rotation={[0, 0, 0]}
                 texturePath="/textures/contact/beczka.webp"
-                label="MESSAGE"
+                label="CODECHEF"
+                onClick={() => {
+                    unlockAchievement('contact_choose');
+                    window.open(PERSON_PROFILE.links.codechef, '_blank', 'noopener,noreferrer');
+                }}
+                paintOnBeforeCompile={onBeforeCompile}
+                paintUniforms={uniformsData}
+            />
+            <SocialBarrel
+                position={isMobile ? [1.3, 0.5, -10] : [3.2, 0.5, -10]}
+                rotation={[0, -0.2, 0]}
+                texturePath="/textures/contact/beczka.webp"
+                label="LEETCODE"
+                onClick={() => {
+                    unlockAchievement('contact_choose');
+                    window.open(PERSON_PROFILE.links.leetcode, '_blank', 'noopener,noreferrer');
+                }}
+                paintOnBeforeCompile={onBeforeCompile}
+                paintUniforms={uniformsData}
+            />
+            <SocialBarrel
+                position={isMobile ? [1.5, -0.3, -7.5] : [5, -0.3, -8]}
+                rotation={[0, -0.3, 0]}
+                texturePath="/textures/contact/beczka.webp"
+                label="CODEFORCES"
+                onClick={() => {
+                    unlockAchievement('contact_choose');
+                    window.open(PERSON_PROFILE.links.codeforces, '_blank', 'noopener,noreferrer');
+                }}
+                paintOnBeforeCompile={onBeforeCompile}
+                paintUniforms={uniformsData}
+            />
+            <SocialBarrel
+                position={isMobile ? [-0.85, -0.7, -6.2] : [-1.45, -0.7, -7]}
+                rotation={[0, 0.08, 0]}
+                texturePath="/textures/contact/beczka.webp"
+                label="EMAIL"
                 onClick={handleMailSelect}
+                paintOnBeforeCompile={onBeforeCompile}
+                paintUniforms={uniformsData}
+            />
+            <SocialBarrel
+                position={isMobile ? [0.85, -0.7, -6.2] : [1.45, -0.7, -7]}
+                rotation={[0, -0.08, 0]}
+                texturePath="/textures/contact/beczka.webp"
+                label="RESUME PDF"
+                onClick={handleResumeDownload}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />

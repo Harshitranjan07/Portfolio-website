@@ -133,25 +133,29 @@ export const GALLERY_TEXTURES_BASE = [
 ];
 
 export const GALLERY_TEXTURES_VERSIONED = [
-    // Project cards
-    'monetuneprzod',
-    'timberkittyprzod',
-    'youngmultiprzod',
-    'bioprzod',
+    // Project cards (5 distinct resume projects)
+    'orael_front',
+    'brio_front',
+    'buywise_front',
+    'inventory_front',
+    'meterread_front',
     // Card back
     'tylkartki',
     'przyciskdotylukartki',
     // Tech stack logos
     'csslogo',
-    'elementorlogo',
-    'firebaselogo',
     'htmllogo',
     'jslogo',
     'netlifylogo',
-    'phplogo',
     'reactlogo',
-    'tailwindlogo',
-    'wordpresslogo',
+    'kotlinlogo',
+    'androidlogo',
+    'privacylogo',
+    'githublogo',
+    'ailogo',
+    'mongodblogo',
+    'expresslogo',
+    'nodelogo',
 ];
 
 export const GALLERY_TEXTURES = [
@@ -187,37 +191,34 @@ export const ABOUT_TEXTURES = [
     '/textures/about/SOTM_painted.webp',
     '/textures/about/button.webp',
     '/textures/about/button_painted.webp',
-    // Award images (for overlay)
-    '/textures/about/SOTDAYYOUNGMULTICSSWINNER.webp',
-    '/textures/about/SOTDAYYOUNGMULTIGSAP.webp',
-    '/textures/about/SOTDAYYOUNGMULTIORPETRON.webp',
-    '/textures/about/SOTDAYYOUNGMULTIDESIGNNOMINESS.webp',
+    // Awards placeholders
+    '/textures/about/awards_placeholder.webp',
     // Journey islands
-    '/textures/about/uowyspa.webp',
-    '/textures/about/freelancewyspa.webp',
+    '/textures/about/mirai_island.webp',
+    '/textures/about/stack_island.webp',
     // Skill balloons - large
     '/textures/about/reactduzybalon.webp',
     '/textures/about/reactduzybalon_painted.webp',
-    '/textures/about/threejsduzybalon.webp',
-    '/textures/about/threejsduzybalon_painted.webp',
-    '/textures/about/GSAPduzybalon.webp',
-    '/textures/about/GSAPduzybalon_painted.webp',
+    '/textures/about/balloon_node.webp',
+    '/textures/about/balloon_node_painted.webp',
+    '/textures/about/balloon_cpp.webp',
+    '/textures/about/balloon_cpp_painted.webp',
     // Skill balloons - medium
     '/textures/about/JSSREDNIBALON.webp',
     '/textures/about/JSSREDNIBALON_painted.webp',
-    '/textures/about/csssrednibalon.webp',
-    '/textures/about/csssrednibalon_painted.webp',
-    '/textures/about/nextjssrednibalon.webp',
-    '/textures/about/nextjssrednibalon_painted.webp',
+    '/textures/about/balloon_mongo.webp',
+    '/textures/about/balloon_mongo_painted.webp',
+    '/textures/about/balloon_kotlin.webp',
+    '/textures/about/balloon_kotlin_painted.webp',
     // Skill balloons - small
-    '/textures/about/htmlmalybalon.webp',
-    '/textures/about/htmlmalybalon_painted.webp',
+    '/textures/about/balloon_python.webp',
+    '/textures/about/balloon_python_painted.webp',
     '/textures/about/gitmalybalon.webp',
     '/textures/about/gitmalybalon_painted.webp',
-    '/textures/about/figmamalybalon.webp',
-    '/textures/about/figmamalybalon_painted.webp',
-    '/textures/about/firebasemalybalon.webp',
-    '/textures/about/firebasemalybalon_painted.webp',
+    '/textures/about/balloon_express.webp',
+    '/textures/about/balloon_express_painted.webp',
+    '/textures/about/balloon_aiml.webp',
+    '/textures/about/balloon_aiml_painted.webp',
     // Clouds
     '/textures/clouds/1131c3eb-dfae-423f-924b-ff39d8ccd6dc.webp',
     '/textures/clouds/254b8ec8-d6f7-4275-956f-7bab65b2ce2d.webp',
@@ -262,15 +263,23 @@ export const STUDIO_TEXTURES = [
     '/textures/studio/phone_back_painted.webp',
     '/textures/studio/phone_side.webp',
     '/textures/studio/phone_side_painted.webp',
-    // Custom content front textures
-    '/textures/studio/monitorfront_postnafbdoublewinner.webp',
-    '/textures/studio/monitorfront_postnafbdoublewinner_painted.webp',
-    '/textures/studio/phonefront_followmeontiktok.webp',
-    '/textures/studio/phonefront_followmeontiktok_painted.webp',
-    '/textures/studio/tvfront_filmikedytowaniezdjec.webp',
-    '/textures/studio/tvfront_filmikedytowaniezdjec_painted.webp',
-    '/textures/studio/tvfront_filmikprojektdlamultiego.webp',
-    '/textures/studio/tvfront_filmikprojektdlamultiego_painted.webp',
+    // Resume Studio screen front textures
+    '/textures/studio/experience_placeholder.webp',
+    '/textures/studio/experience_placeholder_painted.webp',
+    '/textures/studio/education_btech.webp',
+    '/textures/studio/education_btech_painted.webp',
+    '/textures/studio/education_school.webp',
+    '/textures/studio/education_school_painted.webp',
+    '/textures/studio/skills_languages.webp',
+    '/textures/studio/skills_languages_painted.webp',
+    '/textures/studio/skills_backend.webp',
+    '/textures/studio/skills_backend_painted.webp',
+    '/textures/studio/skills_frontend.webp',
+    '/textures/studio/skills_frontend_painted.webp',
+    '/textures/studio/cp_dsa.webp',
+    '/textures/studio/cp_dsa_painted.webp',
+    '/textures/studio/certifications_placeholder.webp',
+    '/textures/studio/certifications_placeholder_painted.webp',
 ];
 
 // ============================================
