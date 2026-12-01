@@ -4,8 +4,8 @@ Generates Phase 4 branding assets for Harshit Ranjan's portfolio:
 - public/favico.png (512x512 RGBA crisp sketch monogram badge)
 - public/og-image.webp (1200x630 RGB torn-paper social share card)
 
-Uses verified metadata from src/data/portfolioData.js and the EXIF-stripped
-stylized portrait at public/textures/corridor/harshit_face.webp.
+Uses verified metadata from src/data/portfolioData.js and the default
+hand-drawn character sprite at public/textures/corridor/avatar_anim/1.webp.
 """
 
 import json
@@ -202,7 +202,7 @@ def generate_og_image(summary):
         )
         px += w_used + 12
 
-    # Right Polaroid / Sketch Card with Harshit's portrait
+    # Right Polaroid / Sketch Card with the default hand-drawn character
     card_w, card_h = 350, 445
     card = Image.new('RGBA', (card_w + 40, card_h + 40), (0, 0, 0, 0))
     cd = ImageDraw.Draw(card)
@@ -217,40 +217,24 @@ def generate_og_image(summary):
         cd.line([(inner[0] + 10, ly), (inner[2] - 10, ly)], fill=(208, 214, 222, 255), width=2)
     cd.ellipse([inner[0] + 24, inner[1] + 24, inner[0] + 92, inner[1] + 92], fill=ACCENT_AMBER, outline=INK, width=3)
 
-    # Organic hand-drawn shirt + neck silhouette extending seamlessly behind the portrait oval
-    cx = (inner[0] + inner[2]) // 2
-    neck_y = inner[3] - 92
-    # Warm shaded neck column tucked right under jawline
-    cd.rectangle([cx - 32, neck_y - 36, cx + 32, inner[3] - 4], fill=(198, 166, 134, 255))
-    cd.line([(cx - 32, neck_y - 26), (cx - 34, neck_y + 18)], fill=INK, width=3)
-    cd.line([(cx + 32, neck_y - 26), (cx + 34, neck_y + 18)], fill=INK, width=3)
-
-    # Rounded hoodie/shirt silhouette spanning cleanly to inner box bottom
-    cd.chord(
-        [inner[0] - 8, neck_y + 2, inner[2] + 8, inner[3] + 140],
-        start=180,
-        end=360,
-        fill=(246, 244, 238, 255),
-        outline=INK,
-        width=4,
+    # Composite the upper half (head + waving hand) of the default sketch avatar
+    avatar_raw = Image.open(ROOT / 'public/textures/corridor/avatar_anim/1.webp').convert('RGBA')
+    avatar_upper = avatar_raw.crop((315, 0, 905, 575))
+    inner_w = (inner[2] - inner[0]) - 12
+    inner_h = (inner[3] - inner[1]) - 14
+    scale = min(inner_w / avatar_upper.width, inner_h / avatar_upper.height)
+    avatar_scaled = avatar_upper.resize(
+        (int(avatar_upper.width * scale), int(avatar_upper.height * scale)),
+        Image.LANCZOS,
     )
-    # Collar / neckline sketch accents
-    cd.arc([cx - 44, neck_y - 10, cx + 44, neck_y + 38], start=10, end=170, fill=INK, width=4)
-    cd.line([(cx - 50, neck_y + 14), (cx - 18, neck_y + 52)], fill=INK, width=3)
-    cd.line([(cx + 50, neck_y + 14), (cx + 18, neck_y + 52)], fill=INK, width=3)
-
-    # Composite Harshit's EXIF-stripped stylized face directly over neck
-    face = Image.open(ROOT / 'public/textures/corridor/harshit_face.webp').convert('RGBA')
-    face_scaled = face.resize((246, int(246 * face.height / face.width)), Image.LANCZOS)
-    fx = cx - face_scaled.width // 2
-    fy = neck_y - face_scaled.height + 28
-    face_layer = Image.new('RGBA', card.size, (0, 0, 0, 0))
-    face_layer.paste(face_scaled, (fx, fy), face_scaled)
+    ax = (inner[0] + inner[2]) // 2 - avatar_scaled.width // 2 + 8
+    ay = inner[3] - avatar_scaled.height - 2
+    avatar_layer = Image.new('RGBA', card.size, (0, 0, 0, 0))
+    avatar_layer.paste(avatar_scaled, (ax, ay), avatar_scaled)
     clip_mask = Image.new('L', card.size, 0)
     ImageDraw.Draw(clip_mask).rectangle([inner[0] + 3, inner[1] + 3, inner[2] - 3, inner[3] - 3], fill=255)
-    alpha_clipped = ImageChops.multiply(face_layer.getchannel('A'), clip_mask)
-    face_layer.putalpha(alpha_clipped)
-    card = Image.alpha_composite(card, face_layer)
+    avatar_layer.putalpha(ImageChops.multiply(avatar_layer.getchannel('A'), clip_mask))
+    card = Image.alpha_composite(card, avatar_layer)
     cd = ImageDraw.Draw(card)
 
     f_cap = ImageFont.truetype(FONT_BOLD, 30)
