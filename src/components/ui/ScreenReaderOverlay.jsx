@@ -58,7 +58,7 @@ const ScreenReaderOverlay = () => {
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('studio')} type="button">
-                                    The Studio — Experience, skills, education, and certifications
+                                    Dev Lab — Experience, skills, education, and certifications
                                 </button>
                             </li>
                         </ul>
@@ -71,7 +71,7 @@ const ScreenReaderOverlay = () => {
                             You are in the {currentRoom === 'about' ? 'About' :
                                 currentRoom === 'gallery' ? 'Gallery' :
                                     currentRoom === 'contact' ? 'Contact' :
-                                        currentRoom === 'studio' ? 'Studio' : currentRoom} room.
+                                        currentRoom === 'studio' ? 'Dev Lab' : currentRoom} room.
                         </p>
                         <button onClick={requestExit} type="button">
                             Go back to corridor
@@ -168,7 +168,7 @@ const ScreenReaderOverlay = () => {
                                 <li><button onClick={() => teleportTo('contact')} type="button">Go to Contact</button></li>
                             )}
                             {currentRoom !== 'studio' && (
-                                <li><button onClick={() => teleportTo('studio')} type="button">Go to Studio</button></li>
+                                <li><button onClick={() => teleportTo('studio')} type="button">Go to Dev Lab</button></li>
                             )}
                         </ul>
                     </>

@@ -58,7 +58,7 @@ const CorridorSegment = ({
                 roomId: 'studio',
                 relativeZ: -32,
                 side: 'right',
-                label: 'THE STUDIO',
+                label: 'DEV LAB',
                 icon: '▶',
                 color: '#e6f5ef'
             },

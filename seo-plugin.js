@@ -126,7 +126,7 @@ function buildSeoHtml() {
     html += `    <ul>\n`;
     html += `      <li><a href="/">Home (3D Corridor)</a></li>\n`;
     html += `      <li><a href="/gallery">Gallery (Projects)</a></li>\n`;
-    html += `      <li><a href="/studio">Studio (Skills &amp; Education)</a></li>\n`;
+    html += `      <li><a href="/studio">Dev Lab (Skills, Education &amp; Experience)</a></li>\n`;
     html += `      <li><a href="/about">About (${escapeHtml(PERSON_PROFILE.shortName)})</a></li>\n`;
     html += `      <li><a href="/contact">Contact &amp; Resume</a></li>\n`;
     html += `    </ul>\n`;

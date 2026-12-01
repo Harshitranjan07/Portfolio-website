@@ -30,7 +30,7 @@ const ROOM_META = {
     },
     studio: {
         path: '/studio',
-        title: 'Skills, Education & Experience — Harshit Ranjan Portfolio',
+        title: 'Dev Lab (Skills, Education & Career) — Harshit Ranjan Portfolio',
         description:
             'View Harshit Ranjan’s technical skills (C++, JavaScript, Python, Kotlin, Node.js, Express, MongoDB, React), education, competitive programming links, and internship availability.',
     },
